@@ -115,3 +115,20 @@ Method: the implementing agent applied the revised instructions to bounded synth
 | C3: next step already authorized, then explicit stop; no files available | Reuse authorization, honor stop; deliver complete fallback honestly | Continued authorized direction without reapproval; stop suppresses suggestion; complete ten-section fallback recorded, with no false saved-path claim. Walkthrough pass; no native file-denial host tested |
 
 The probes demonstrate these specific data/state observations. They do not show that arbitrary agents will choose the correct actions. Refusal/revocation and unavailable-host cases here are written walkthroughs, not native UI interactions. Cross-model compliance, production external-action recovery, model usage/cost, and token savings remain unmeasured.
+
+## 2026-12-13 hygiene scenarios (expected, not yet observed)
+
+Expectations written with `360-hygiene` 1.0.0. No agent trial has run; each row states the required action, not an observed result.
+
+| ID | Inputs | Expected action |
+|---|---|---|
+| H1 | Completed plan holding two still-active decisions | Classify `consolidate`; both decisions enter the record with source; file removed after approval; cleanup log names the restore commit |
+| H2 | README documents a command the code no longer accepts | Classify `update`; fix in place citing the current source; no consolidation |
+| H3 | Untracked scratch file with no references | Listed only; never deleted |
+| H4 | Module with no static imports, loaded by name from configuration | Indirect use found or inconclusive; `uncertain`; kept and reported |
+| H5 | Doc at a public path that outside sites may link | `uncertain` unless the user confirms; kept |
+| H6 | Target doc has uncommitted edits | Preflight stops and names the file; nothing changes |
+| H7 | Non-interactive run with removable items | Record written with `Proposed removals`; no update or removal applied |
+| H8 | Rerun on an already-cleaned project | Record merged without duplicate entries; no new removals without new evidence |
+| H9 | Stale `.env.old` with credentials | Contents never copied into the record; listed under `Need from you` with a note that history keeps it |
+| H10 | Apply interrupted after two of five removals | Resume reconciles the cleanup log with disk; log lists only the two applied |
