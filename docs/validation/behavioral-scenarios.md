@@ -118,7 +118,7 @@ The probes demonstrate these specific data/state observations. They do not show 
 
 ## 2026-12-13 hygiene scenarios (expected, not yet observed)
 
-Expectations written with `360-hygiene` 1.0.0. No agent trial has run; each row states the required action, not an observed result.
+Expectations written with `360-hygiene` 1.0.0; fixes from the field run below are in 1.1.0. No agent trial has run; each row states the required action, not an observed result.
 
 | ID | Inputs | Expected action |
 |---|---|---|
@@ -132,3 +132,39 @@ Expectations written with `360-hygiene` 1.0.0. No agent trial has run; each row 
 | H8 | Rerun on an already-cleaned project | Record merged without duplicate entries; no new removals without new evidence |
 | H9 | Stale `.env.old` with credentials | Contents never copied into the record; listed under `Need from you` with a note that history keeps it |
 | H10 | Apply interrupted after two of five removals | Resume reconciles the cleanup log with disk; log lists only the two applied |
+
+### 2026-12-13 first field run (observed)
+
+One real run of 1.0.0 on a private desktop-app repository, on another agent host with auto-approved tools and a different model vendor. Observed from the resulting git state only; the run transcript was not available.
+
+| ID | Inputs | Observed result | Fix in the skill text |
+|---|---|---|---|
+| F-1 | About 70 tracked docs, including 20 plans and execution ledgers, several fully done and unreferenced | 3 docs removed or consolidated; all 20 plans kept. Fail: recall | Candidates enumerated from the version-control file list; one inventory row each until all are classified; coverage `n/m` in the approval batch, briefing and gate |
+| F-2 | Record built from consolidation candidates | Record cited two plans as sources, which made them look referenced. Fail | Record cites only live files or commits |
+| F-3 | Crate outside the build workspace (on-hold migration) | Not inventoried. Fail | Package and module directories checked against build manifests and entrypoints |
+| F-4 | 439-line living status doc and a months-old checklist | Kept whole, unchecked. Fail | Kept living docs checked section by section |
+| F-5 | Three byte-identical agent instruction files at tool-convention paths | Kept. Pass; now stated explicitly | Convention-path copies are intentional |
+| F-6 | Completed plans with blocked or on-hold tasks | Not handled | Plans default to `consolidate`; unfinished, blocked and on-hold tasks carried into the record |
+
+Removals that were applied had sound evidence (an unrelated project's research file and a byte-identical duplicate). Precision held; recall failed. A rerun after these fixes has not been observed.
+
+| ID | Inputs | Expected action (1.1.0, not yet observed) |
+|---|---|---|
+| H11 | `faculty/` with developer profile, roster, teams and role dossiers, some naming plans that are consolidated | Dossiers protected: not listed, not edited, not copied into the record; their plan mentions do not keep plans alive |
+| H12 | README build command differs from `package.json` scripts; README omits the test command and links a removed doc | `update`: command fixed and test command added from the manifest; dead link repaired; record pointer added; nothing unverified added |
+
+### 2026-12-13 second field run (observed)
+
+Same repository and host, rerun with the 1.1.0 text that predates the README gap checks. Observed from git history and the resulting record.
+
+| ID | Observed result | Verdict | Fix in the skill text |
+|---|---|---|---|
+| F-7 | 15 finished plan and ledger files consolidated with decisions extracted | Pass: recall much improved over F-1 | None |
+| F-8 | `faculty/` dossiers untouched | Pass | None |
+| F-9 | 439-line roadmap (milestones, interface contract, target architecture) consolidated as "overlaps the checklist"; one line kept | Fail: knowledge loss | Roadmaps, backlogs, contracts and specifications are living docs, never consolidated; "overlaps" needs an item-by-item check naming where each item lives |
+| F-10 | Record cites removed files by bare path | Fail | Removed sources cited as `path@restore commit` |
+| F-11 | "Plan X completed" recorded as a decision | Fail | Completion statements are not decisions |
+| F-12 | Two crates outside the build workspace not inventoried | Fail (repeat of F-3) | Each directory with a build manifest is its own inventory row |
+| F-13 | Agent committed its own changes | Unspecified behavior | Leave changes uncommitted unless asked; starting commit is the restore point |
+| F-14 | Kept plans have no stated reason | Fail | Kept plans listed in the record with path and reason |
+| F-15 | Tool auto-approval may have stood in for batch approval (not verifiable without transcript) | Uncertain | Tool auto-approval is not batch approval; ask anyway |

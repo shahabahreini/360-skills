@@ -1,7 +1,7 @@
 ---
 name: 360-hygiene
-description: Find stale, unused and outdated documents, notes, files and dead code in any project, remove or update them after one approval, and consolidate the decisions and facts worth keeping into one project record. Use when docs and old plans pile up, information contradicts the current code, or a project needs cleaning before handoff or release.
-version: 1.0.0
+description: Find stale, unused and outdated documents, notes, files and dead code in any project, remove them or bring the README and key docs up to date after one approval, and consolidate the decisions and facts worth keeping into one project record. Use when docs and old plans pile up, the README or other information contradicts or omits what the current code does, or a project needs cleaning before handoff or release.
+version: 1.1.0
 ---
 
 # 360 Hygiene
@@ -39,19 +39,22 @@ The deliverable is the project record: reuse an existing decision log, ADR folde
 
 ### 1. Preflight
 
-- Detect version control. If any in-scope file has uncommitted changes, stop and name the files: cleanup must not mix with unsaved work. Work on the current branch; create no branches
-- Set the boundary: version-controlled files minus generated and vendored trees, unless the user names another scope. Disclose any part sampled rather than fully read
+- Detect version control. If any in-scope file has uncommitted changes, stop and name the files: cleanup must not mix with unsaved work. Work on the current branch; create no branches. Note the starting commit: it is the restore point for this run. Leave changes uncommitted for the user's review unless the user asked for a commit
+- Set the boundary: version-controlled files minus generated and vendored trees, unless the user names another scope. Enumerate candidates from the version-control file list, not by browsing; this list is the coverage total. Disclose any part sampled rather than fully read
 - Find an existing record to reuse. If `docs/` is the source of a published site (a site generator configuration is present), ask for the record path in the approval round instead of writing into it
-- Mark protected items, never proposed for removal: license, changelog, security policy, the record itself, generated or vendored trees, ignored files, and files referenced by build, CI or packaging
+- Mark protected items, never proposed for removal: license, changelog, security policy, the record itself, generated or vendored trees, ignored files, files referenced by build, CI or packaging, and expert and preference dossiers kept by an expert-panel skill: a `faculty/` folder at the project root or beside plans, holding `developer.md`, `roster.md`, `teams.md` or role files with an `## Expertise` section. Leave dossiers unedited and out of the record; their owning skill maintains them, and a dossier mentioning a plan does not keep that plan alive
 
 ### 2. Inventory With Evidence
 
-Cover docs, plans, notes, reports, assets, scripts, configuration, code files, and comments that act as docs (TODO or FIXME notes about finished work). For each item, gather:
+Cover docs, plans, notes, reports, assets, scripts, configuration, code files, and comments that act as docs (TODO or FIXME notes about finished work). Keep one inventory row per candidate (item, kind, evidence, class), in session or in a temporary file outside the project, and continue until every row has a class; stopping early is the most common way this work fails. For each item, gather:
 
 - Inbound references from live docs, code, build, CI, packaging and configuration
 - Indirect use: registration, entrypoints, dynamic loading by name or path, reflection
 - Last change in history, as context only
 - Contradictions with the current code, configuration or behavior, citing the current source
+- For each package, crate, module or app directory, its own inventory row: whether a workspace, build manifest or entrypoint includes it. List every directory holding a build manifest; one that nothing builds or imports is a candidate, usually `uncertain` when a plan or decision mentions it
+- For the README and primary docs (getting started, contributor, release and architecture docs): check every command, version, path, link, feature and structure claim against manifests, scripts, CI and the current tree. Note critical gaps: what a reader needs to install, build, run, test, release or use a major feature, or a licensing, security or privacy fact, that the project shows but these docs omit
+- Exact and near duplicates. Identical copies at paths that different tools read by convention (agent instruction files, per-host configuration) are intentional; keep them
 
 State the search methods and boundary. An inconclusive search means uncertain use, not proven dead.
 
@@ -60,10 +63,12 @@ State the search methods and boundary. An inconclusive search means uncertain us
 Give every item exactly one class:
 
 - `keep`: current and used
-- `update`: a living doc (README, guides, contributor docs) with outdated facts; fix it in place, citing the current source
+- `update`: a living doc (README, guides, contributor docs) with outdated facts or a critical gap; fix it in place, citing the current source. Fill a gap only with facts verified in the project, matching the doc's existing style; never invent behavior or add sections no reader needs. If the README has no pointer to the record, add one line
 - `consolidate`: superseded or completed material that still holds decisions, facts or open items worth keeping
 - `remove`: proven unused or fully superseded, with nothing worth keeping
 - `uncertain`: evidence incomplete; keep it and report it
+
+Plans, execution ledgers, reports and working notes are `consolidate` by default; `keep` one only while its work is in progress or scheduled (recent activity, an active branch, or the user says so). A roadmap, backlog, contract or specification that still describes intended work is a living doc, not a plan: `keep` or `update` it, never consolidate it. When consolidating, carry its unfinished, blocked or on-hold tasks into the record's open items and decisions, so nothing is lost by removing the file. Every kept plan appears in the record's open items with its path and why it stays. Check a kept living doc section by section: finished checklists, outdated status lines and claims the code contradicts are `update` items.
 
 Age alone never moves an item out of `keep`. Code is `remove` only as a whole file or symbol with no references after checking indirect use. Items that may have consumers outside the repository (published docs, public paths or URLs, exported APIs) stay `uncertain` unless the user confirms them.
 
@@ -73,19 +78,22 @@ Age alone never moves an item out of `keep`. Code is `remove` only as a whole fi
 - Facts that are still true, each checked against the current project; open items still unresolved
 - Drop progress narration, completed task lists and duplicates. When sources conflict, keep what current evidence supports and mark the other superseded
 - Never copy secrets, credentials or personal data into the record. List files containing them under `Need from you`, noting that removal does not purge version history
+- Cite live files by path. Cite a consolidated or removed source as `<path>@<restore commit>`, never by bare path, so it neither looks referenced nor becomes unrecoverable
+- A completion or progress statement ("plan X done") is not a decision; omit it or reduce it to the choice it made
+- Before removing a source, list its unfinished items, decisions and constraints, and check each one: it is in the record, or the exact place another live doc covers it is named. "Overlaps another doc" counts only when every item was found there
 - On a rerun, merge into the existing record without duplicating entries
 
 ### 5. Ask Once for Approval
 
-- Present every `update`, `consolidate` and `remove` item in one round: one line each with its evidence, grouped by class with counts. The user may approve all, approve or exclude by group, exclude single items, or stop
-- Change nothing before approval. In a non-interactive run, write the record with a `Proposed removals` section and apply no update or removal
+- Present every `update`, `consolidate` and `remove` item in one round: one line each with its evidence, grouped by class with counts, headed by `Classified <n> of <m> candidates`. The user may approve all, approve or exclude by group, exclude single items, or stop
+- Change nothing before approval. A host setting that auto-approves tool calls is not approval of this batch; ask anyway. In a non-interactive run, write the record with a `Proposed removals` section and apply no update or removal
 
 ### 6. Apply
 
 - Write or merge the record first, then make updates in place, then removals
-- Repair links, imports and indexes the removals break; this is the only allowed live-code edit
+- Repair links, imports and indexes the removals break; this is the only allowed live-code edit. Do not repair references inside protected dossiers
 - Never delete untracked or ignored files; list them instead. Without version control, remove an item only after the user confirms a backup exists
-- Log each removal in the record's cleanup log after it is applied, with its reason and restore point (commit or backup). After an interruption, reconcile the log with the files on disk before continuing
+- Log each removal in the record's cleanup log after it is applied, with its reason, the number of items extracted, and a restore point (commit or backup) confirmed to contain the item. After an interruption, reconcile the log with the files on disk before continuing
 
 ### 7. Verify
 
@@ -138,14 +146,14 @@ Keep existing sections and entries when merging into an existing record. `Action
 Print this in chat. Follow the Delivery rules for file or in-session output.
 
 ```text
-Project hygiene — <n> removed, <n> updated, <n> consolidated
+Project hygiene — <n> removed, <n> updated, <n> consolidated · <n>/<m> classified
 Full record: <path>
 
 Removed
 - <item> — <why, in plain words>
 
 Updated
-- <doc> — now says <current fact>
+- <doc> — now says <current fact>, or now covers <gap>
 
 Consolidated into the record
 - <source> — kept <decisions or facts>
@@ -172,7 +180,16 @@ Briefing rules:
 
 The cleanup is complete only when every answer is yes:
 
+- Every candidate from the version-control file list has exactly one class, and the briefing states classified n of m
+- No plan, ledger or working note remains unless its work is in progress or scheduled; its open tasks are in the record
+- Every package or module directory was checked against build manifests and entrypoints
+- Every command, version, path, link and feature claim in the README and primary docs was checked; critical gaps were filled from verified facts only or listed as uncertain
+- The record cites live files by path and removed sources only as `path@commit`; no completion statement sits among decisions
+- No roadmap, backlog, contract or specification describing intended work was consolidated or removed
+- Every unfinished item, decision and constraint of each removed source is in the record or at a named place in a live doc
+- Every kept plan is listed in the record with its reason, and changes were left uncommitted unless the user asked for a commit
 - Nothing changed before approval, and only approved items changed
+- Expert and preference dossiers (`faculty/`) are unchanged, unlisted for removal, and not copied into the record
 - Every removal cites evidence of non-use or supersession and a restore point in the cleanup log
 - No item was classified stale by age alone; protected, untracked and ignored files are untouched
 - Live code changed only to repair references broken by the cleanup
