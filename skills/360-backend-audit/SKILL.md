@@ -1,7 +1,7 @@
 ---
 name: 360-backend-audit
 description: Deep-audit backend code, write the full report to a file, and brief the user in chat with bugs, updates, and dead weight. Use before or after significant backend work, or when inheriting, refactoring, or handing off services.
-version: 2.4.0
+version: 2.4.1
 ---
 
 # 360 Backend Audit
@@ -16,7 +16,7 @@ Audit APIs, services, business logic, data access, integrations and jobs for cor
 - When inheriting, refactoring, or modernizing services or data layers
 - When code feels heavy, fragile, slow, or hard to debug
 - Before handing code to another engineer or AI agent
-- Not for planning work that does not exist yet (`360-blueprint`), executing a plan (`360-execute`), or measured performance and toolchain tuning (`360-optimize`)
+- Not for planning work that does not exist yet (`360-blueprint`), executing a plan (`360-execute`), measured performance and toolchain tuning (`360-optimize`), or documentation and file cleanup (`360-hygiene`)
 
 ## Core Principle
 

@@ -48,11 +48,12 @@ Each skill works individually. Review includes its own minimum plan contract; bl
 
 | Skill | Description | Version |
 |---|---|---|
-| [`360-backend-audit`](skills/360-backend-audit) | Deep-audit backend code, write the full report to a file, and brief the user in chat with bugs, updates, and dead weight. Use before or after significant backend work, or when inheriting, refactoring, or handing off services. | 2.4.0 |
+| [`360-backend-audit`](skills/360-backend-audit) | Deep-audit backend code, write the full report to a file, and brief the user in chat with bugs, updates, and dead weight. Use before or after significant backend work, or when inheriting, refactoring, or handing off services. | 2.4.1 |
 | [`360-blueprint`](skills/360-blueprint) | Create an executable plan from a new objective, asking questions until every requirement and default is confirmed, with explicit tasks, constraints, and verification. Use when a goal exists but the path is unclear, or the request is "plan this". | 2.8.1 |
 | [`360-execute`](skills/360-execute) | Execute a finalized plan task by task with a persisted coverage ledger, verifying every item against its own acceptance check and keeping chat to short status lines and a final briefing. Optionally delegate routine tasks to lighter models under audit, or run the work in one background executor for a quiet screen. Use when a plan exists and work must begin, or when resuming a partial execution. | 4.0.1 |
 | [`360-expert-review`](skills/360-expert-review) | Stress-test a draft plan, write the finalized executable plan back to the same file, and brief the user in chat. Use before executing any plan where a missed case could cause real damage. | 3.7.1 |
 | [`360-faculty`](skills/360-faculty) | Commission a short panel of research-backed specialist experts, chosen from a plan's nature, depth, and complexity, each equipped with current methods, standards, and the tools available here to critique and improve the plan from distinct angles. Use when a plan or task needs specialist scrutiny before review, when work must fit this developer's goals and taste, or when a named expert team must be created, called, refreshed, or updated. | 4.0.0 |
+| [`360-hygiene`](skills/360-hygiene) | Find stale, unused and outdated documents, notes, files and dead code in any project, remove or update them after one approval, and consolidate the decisions and facts worth keeping into one project record. Use when docs and old plans pile up, information contradicts the current code, or a project needs cleaning before handoff or release. | 1.0.0 |
 | [`360-optimize`](skills/360-optimize) | Audit working code and its whole toolchain — build, test, lint, CI, and runtime libraries — for zero-cost speed, weight, and reliability gains, verifying every claim against the pinned versions and measuring before ranking. Use when existing code must run faster, lighter, or more robustly without changing what it does, or when a list of proposed tooling or library upgrades needs a verdict. | 3.1.1 |
 | [`360-token-efficiency`](skills/360-token-efficiency) | Reduce avoidable token cost on any agent host by probing its real capabilities and applying cache-, turn- and output-aware techniques with verified handovers. Use as an optional, session-approved companion when token cost or context growth matters, with strict preservation of task requirements by default. | 2.2.1 |
 
@@ -60,7 +61,8 @@ Each skill works individually. Review includes its own minimum plan contract; bl
 
 | Your situation | Load | Not for |
 |---|---|---|
-| Backend correctness, dead weight, structure, or observability needs auditing | `360-backend-audit` | Not for planning work that does not exist yet (`360-blueprint`), executing a plan (`360-execute`), or measured performance and toolchain tuning (`360-optimize`) |
+| Backend correctness, dead weight, structure, or observability needs auditing | `360-backend-audit` | Not for planning work that does not exist yet (`360-blueprint`), executing a plan (`360-execute`), measured performance and toolchain tuning (`360-optimize`), or documentation and file cleanup (`360-hygiene`) |
+| Docs, plans, files or dead code have gone stale and need cleaning | `360-hygiene` | Not for auditing backend correctness or performance (`360-backend-audit`), toolchain and speed tuning (`360-optimize`), or planning new work (`360-blueprint`) |
 | A goal exists, but no plan yet | `360-blueprint` | Not for hardening a plan that already exists (`360-expert-review`) or building one that is already final (`360-execute`) |
 | An authorized plan needs implementation or resumption | `360-execute` | Not for creating plans (`360-blueprint`) or reviewing drafts (`360-expert-review`) |
 | A draft plan needs adversarial review | `360-expert-review` | Not for drafting plans from scratch (`360-blueprint`) or executing a finalized plan (`360-execute`) |
@@ -85,6 +87,8 @@ flowchart TD
     Execute --> Audit["360-backend-audit: audit the resulting backend code"]
     Audit --> Optimize["360-optimize: audit for zero-cost speed and weight"]
     Optimize -->|findings seed the next objective| Objective
+    Execute -.->|docs and files left stale| Hygiene["360-hygiene: clean stale material, keep one record"]
+    Audit -.->|doc and file cleanup| Hygiene
 
     Faculty -.->|house style before planning| Blueprint
     Faculty -.->|which lenses this review needs| Review
@@ -95,6 +99,7 @@ flowchart TD
     Efficiency -.-> Execute
     Efficiency -.-> Audit
     Efficiency -.-> Optimize
+    Efficiency -.-> Hygiene
 ```
 
 Plan producers and consumers carry the same local contract. Every task has ID, What, How, Where, Depends on, Skills (list or `None`), `Parallel: yes | no`, `Effort: S | M | L`, `Priority: must | should | could`, and an observable Done when. Only should/could work can sit below the cut line. Preserve checkpoints, change policy, replanning triggers, traceability, stable IDs and user decisions.
@@ -107,6 +112,7 @@ Readiness moves from `Draft` to `Ready for review` to `Reviewed and ready to exe
 - **`360-execute`** builds it, tracking every task in a coverage ledger written to disk and verifying each against its own acceptance check with evidence. The default `lean` mode keeps chat to short status lines at the lowest token cost; `quiet` moves the work into one background executor for a clean screen. Delegating routine tasks to lighter models is optional and always audited.
 - **`360-backend-audit`** audits the resulting backend code for correctness, duplication, performance risks, and observability, writing the full report to a file and briefing findings in chat.
 - **`360-optimize`** inventories the whole stack (build, test, lint, CI, runtime libraries and hot-path I/O), verifies each candidate against the pinned versions, gives supplied recommendation lists a verdict per item, and ranks zero-cost speed, weight, and reliability gains with conservative expected effects written to a file and briefing highlights in chat.
+- **`360-hygiene`** inventories docs, plans, files and dead code with evidence of use, asks once for approval, removes or updates what is proven stale, and consolidates kept decisions and facts into one project record with a recoverable cleanup log.
 - **`360-token-efficiency`** runs alongside the active task with session consent. It probes what the host agent (Claude Code, Codex, Gemini, Copilot, Cursor and others) actually exposes and cuts cache misses, turns and output while preserving requirements and required checks; it never overrides a parent skill's or user's explicit choices.
 
 Blueprint and expert review inspect the current project stage and completed work before asking questions. They clarify remaining gaps in interactive rounds with evidence-backed recommendations and a free-text note option, resolving material decisions while recording supported reversible defaults. When interactive tools are unavailable, they use equivalent choices and notes in chat.
@@ -169,6 +175,8 @@ A skill is a folder containing a `SKILL.md` file with a `name`, a `description`,
     ├── 360-execute/
     │   └── SKILL.md           Skill definition and instructions
     ├── 360-backend-audit/
+    │   └── SKILL.md           Skill definition and instructions
+    ├── 360-hygiene/
     │   └── SKILL.md           Skill definition and instructions
     ├── 360-optimize/
     │   └── SKILL.md           Skill definition and instructions
